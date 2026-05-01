@@ -127,11 +127,11 @@ How to demo:
 7. Toggle browser offline mode to see cached Stations and AI/QC Alerts behavior.
 8. Use Settings to test the API URL, inspect storage counts, and clear metadata/alert cache.
 
-## Remaining TODOs
+## Remaining TODOs (Future Work)
 
-- Confirm final backend paths for LMS AI/QC alerts and reports/status.
-- Connect full authentication/session refresh once the mobile auth flow is finalized.
-- Wire local AI/QC review actions to backend review endpoints when those contracts are finalized.
-- Add a real lint script if project standards require linting.
-- Consider Capacitor/Ionic packaging later if native device deployment is required.
-- Commit the currently untracked Angular app files once approved.
+- Wire LMS AI/QC alerts and reports/status endpoints once backend contracts are stable
+- Implement full session refresh and token renewal on the mobile auth flow
+- Connect local AI/QC review actions to POST /lms-ai/reviewer-decisions endpoint
+- Add ESLint configuration aligned with the web app project standards
+- Package with Capacitor/Ionic for native Android/iOS deployment if required
+- Implement automatic background sync-on-reconnect using the Network Status service
