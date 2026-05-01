@@ -1,0 +1,98 @@
+<section class="page">
+  <article class="panel hero">
+    <p class="section-label">Settings</p>
+    <h2>Backend connection and offline storage</h2>
+    <p>Last sync {{ settings().lastSyncAt ? (settings().lastSyncAt | date: 'medium') : 'not recorded yet' }}</p>
+  </article>
+
+  <article class="panel">
+    <label class="field">
+      <span>API base URL</span>
+      <input
+        type="url"
+        [ngModel]="draftApiBaseUrl()"
+        (ngModelChange)="updateApiBaseUrl($event)"
+        placeholder="http://localhost:3000"
+      />
+    </label>
+    <div class="button-row">
+      <button type="button" (click)="saveApiBaseUrl()">Save API URL</button>
+      <button type="button" class="secondary" (click)="testConnection()" [disabled]="testingConnection() || !isOnline()">
+        {{ testingConnection() ? 'Testing...' : 'Test backend connection' }}
+      </button>
+    </div>
+    <p>{{ message() }}</p>
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Backend Sign In</p>
+    <label class="field">
+      <span>Email</span>
+      <input
+        type="email"
+        [ngModel]="credentials().email"
+        (ngModelChange)="updateCredential('email', $event)"
+        placeholder="admin@climsoft.org"
+      />
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input
+        type="password"
+        [ngModel]="credentials().password"
+        (ngModelChange)="updateCredential('password', $event)"
+      />
+    </label>
+    <button type="button" (click)="login()" [disabled]="signingIn() || !isOnline()">
+      {{ signingIn() ? 'Signing in...' : 'Sign in to backend' }}
+    </button>
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Current User / Session</p>
+    <dl>
+      <div><dt>Name</dt><dd>{{ session().userName }}</dd></div>
+      <div><dt>Email</dt><dd>{{ session().email || 'Not signed in' }}</dd></div>
+      <div><dt>Role</dt><dd>{{ session().role || 'Not authenticated' }}</dd></div>
+      <div><dt>System admin</dt><dd>{{ session().isSystemAdmin ? 'Yes' : 'No' }}</dd></div>
+      <div><dt>Session</dt><dd>{{ session().isAuthenticated ? 'Authenticated backend session' : 'Backend session pending' }}</dd></div>
+      <div><dt>Expiry</dt><dd>{{ session().expiresIn ? (session().expiresIn + ' seconds') : 'Not supplied' }}</dd></div>
+      <div><dt>Last login</dt><dd>{{ session().lastLoginAt ? (session().lastLoginAt | date: 'medium') : 'No backend login recorded' }}</dd></div>
+    </dl>
+    @if (session().isAuthenticated) {
+      <button type="button" class="secondary" (click)="logout()">Log out</button>
+    }
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Metadata Status</p>
+    <dl>
+      <div><dt>Source</dt><dd>{{ metadataSourceLabel() }}</dd></div>
+      <div><dt>Last refresh</dt><dd>{{ metadata().downloadedAt | date: 'medium' }}</dd></div>
+      <div><dt>Stations</dt><dd>{{ metadata().stations.length }}</dd></div>
+      <div><dt>Elements</dt><dd>{{ metadata().elements.length }}</dd></div>
+    </dl>
+    @if (isOfflineDemoMetadataActive()) {
+      <p class="warning">No backend metadata has been synced yet. Sign in, then refresh metadata to load live station, element, and source records.</p>
+    }
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Storage Counts</p>
+    <div class="count-grid">
+      <div><strong>{{ storageCounts().metadataRecords }}</strong><span>Metadata records</span></div>
+      <div><strong>{{ storageCounts().observations }}</strong><span>Observations</span></div>
+      <div><strong>{{ storageCounts().syncQueueItems }}</strong><span>Queue items</span></div>
+      <div><strong>{{ storageCounts().sessions }}</strong><span>Session records</span></div>
+    </div>
+    <div class="button-row">
+      <button type="button" class="secondary" (click)="refreshStorageCounts()">Refresh counts</button>
+      <button type="button" class="danger" (click)="clearCache()">Clear cache</button>
+    </div>
+  </article>
+
+  <article class="panel">
+    <p class="section-label">App Information</p>
+    <p>{{ settings().buildLabel }} · {{ settings().appVersion }} · Offline-first Angular mobile client</p>
+  </article>
+</section>

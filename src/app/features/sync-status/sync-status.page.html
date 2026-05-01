@@ -1,0 +1,94 @@
+<section class="page">
+  <article class="card">
+    <p class="section-label">Sync Queue</p>
+    <h2>Queue first, submit later, preserve retry state</h2>
+    <p class="helper">
+      The app stores every observation locally, tracks sync attempts, and keeps failed items
+      available for retry whenever the backend session or network becomes available again.
+    </p>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <strong>{{ syncQueue().length }}</strong>
+        <span>Total queue items</span>
+      </div>
+      <div class="summary-card">
+        <strong>{{ failedCount() }}</strong>
+        <span>Failed items</span>
+      </div>
+      <div class="summary-card">
+        <strong>{{ syncedCount() }}</strong>
+        <span>Synced items</span>
+      </div>
+      <div class="summary-card">
+        <strong>{{ metadata().downloadedAt | date: 'short' }}</strong>
+        <span>Metadata cache time</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="controls">
+      <button type="button" class="primary-button" (click)="runSync()" [disabled]="syncing()">
+        {{ syncing() ? 'Syncing...' : 'Run sync now' }}
+      </button>
+      <button type="button" class="secondary-button" (click)="refreshMetadata()" [disabled]="!isOnline()">
+        Refresh metadata cache
+      </button>
+      <button type="button" class="secondary-button" (click)="retryFailed()" [disabled]="!failedCount()">
+        Retry failed
+      </button>
+      <button type="button" class="secondary-button" (click)="clearSynced()" [disabled]="!syncedCount()">
+        Clear synced
+      </button>
+    </div>
+
+    <p class="helper">
+      API configured: <strong>{{ apiConfigured ? 'Yes' : 'No' }}</strong> · Device:
+      <strong>{{ isOnline() ? 'Online' : 'Offline' }}</strong> · Session:
+      <strong>{{ session().isAuthenticated ? 'Authenticated' : 'Offline-only' }}</strong>
+    </p>
+    <p class="helper">{{ lastRunSummary().message }}</p>
+  </article>
+
+  <article class="card">
+    <p class="section-label">Pending Sync Queue</p>
+    <h3>Observation submission records</h3>
+
+    @if (syncQueue().length) {
+      <div class="queue-list">
+        @for (item of syncQueue(); track item.id) {
+          <article class="queue-item">
+            <div>
+              <strong>{{ item.operation }}</strong>
+              <p>{{ observationLabel(item.observationId) }}</p>
+              <p>{{ queueDetail(item) }}</p>
+            </div>
+
+            <div class="queue-item__meta">
+              <span
+                class="queue-badge"
+                [class.queue-badge--synced]="item.status === 'synced'"
+                [class.queue-badge--failed]="item.status === 'failed'"
+                [class.queue-badge--syncing]="item.status === 'syncing'"
+              >
+                {{ statusLabel(item.status) }}
+              </span>
+              <small>Retries {{ item.retryCount }}</small>
+              <small>{{ item.updatedAt | date: 'medium' }}</small>
+            </div>
+
+            @if (item.lastError) {
+              <p class="queue-item__error">{{ item.lastError }}</p>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>Queue is clear</strong>
+        <p>{{ queueEmptyMessage() }}</p>
+      </div>
+    }
+  </article>
+</section>

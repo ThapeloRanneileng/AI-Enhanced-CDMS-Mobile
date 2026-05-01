@@ -1,0 +1,207 @@
+.page {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.card {
+  padding: 1.05rem;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 45px rgba(12, 54, 72, 0.13);
+  backdrop-filter: blur(16px);
+}
+
+.card:first-child {
+  min-height: 10rem;
+  background:
+    radial-gradient(circle at 84% 20%, rgba(255, 242, 181, 0.88), transparent 4.6rem),
+    linear-gradient(145deg, #55bde2, #0d6573 58%, #164f3f);
+  color: #fff;
+}
+
+.section-label {
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #a56d11;
+}
+
+.card:first-child .section-label {
+  color: #fff1a8;
+}
+
+h2,
+.helper,
+.message {
+  margin: 0;
+}
+
+h2 {
+  font-size: clamp(1.65rem, 8vw, 2.35rem);
+  line-height: 1.05;
+}
+
+.helper {
+  max-width: 22rem;
+  color: #5a7180;
+}
+
+.card:first-child .helper {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.warning {
+  margin: 0.75rem 0 0;
+  padding: 0.8rem;
+  border: 1px solid rgba(255, 242, 181, 0.5);
+  border-radius: 1rem;
+  background: rgba(255, 242, 216, 0.18);
+  color: #fff8cf;
+  font-weight: 800;
+}
+
+.field-row {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.field span {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #24414d;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(34, 95, 112, 0.14);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.54);
+  font: inherit;
+  color: #102936;
+}
+
+.field textarea {
+  min-height: 6.5rem;
+}
+
+.field:has(input[name='value']) {
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.5)),
+    rgba(225, 242, 247, 0.72);
+}
+
+.field input[name='value'] {
+  min-height: 4rem;
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+.unit-strip {
+  margin: -0.35rem 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(225, 242, 247, 0.92);
+  color: #173642;
+  font-weight: 900;
+}
+
+.validation-panel {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  border: 1px solid rgba(231, 189, 82, 0.34);
+  border-radius: 1rem;
+  background: rgba(255, 242, 216, 0.86);
+  color: #7a4b12;
+  font-weight: 800;
+}
+
+.validation-panel--warning {
+  border-color: rgba(62, 122, 137, 0.22);
+  background: rgba(225, 242, 247, 0.92);
+  color: #15485b;
+}
+
+.field-warning {
+  margin: -0.55rem 0 1rem;
+  color: #7a4b12;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.validation-panel p {
+  margin: 0;
+}
+
+.location-panel {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  padding: 0.95rem;
+  border: 1px solid rgba(34, 95, 112, 0.12);
+  border-radius: 1.1rem;
+  background: rgba(248, 252, 253, 0.78);
+}
+
+.location-panel p,
+.location-panel small {
+  margin: 0.25rem 0 0;
+  color: #5a7180;
+}
+
+.primary-button,
+.secondary-button {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  font: inherit;
+  font-weight: 900;
+}
+
+.primary-button {
+  border: 0;
+  background: linear-gradient(135deg, #0f7286, #144f3f);
+  color: #fff;
+  box-shadow: 0 16px 34px rgba(15, 89, 105, 0.22);
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  background: #8ca5ad;
+  box-shadow: none;
+}
+
+.secondary-button {
+  border: 1px solid rgba(34, 95, 112, 0.14);
+  background: rgba(255, 255, 255, 0.78);
+  color: #173642;
+}
+
+.message {
+  margin-top: 0.9rem;
+  color: #45616e;
+  font-weight: 800;
+}
+
+@media (min-width: 700px) {
+  .field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

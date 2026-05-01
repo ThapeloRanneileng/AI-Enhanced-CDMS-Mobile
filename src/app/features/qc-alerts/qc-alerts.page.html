@@ -1,0 +1,79 @@
+<section class="page">
+  <article class="panel hero">
+    <p class="section-label">AI/QC Alerts</p>
+    <h2>LMS-trained anomaly detection review queue</h2>
+    <div class="hero-metrics">
+      <span>{{ cache().alerts.length }} alerts</span>
+      <span>{{ highSeverityCount() }} high priority</span>
+      <span>{{ cache().source === 'remote-api' ? 'Backend refreshed' : 'Offline cache' }}</span>
+    </div>
+    <p>Last alert refresh {{ cache().downloadedAt | date: 'medium' }}</p>
+  </article>
+
+  <article class="panel controls">
+    <button type="button" (click)="refreshAlerts()" [disabled]="refreshing() || !isOnline()">
+      {{ refreshing() ? 'Refreshing...' : 'Refresh AI/QC alerts' }}
+    </button>
+    <p>{{ connectionMessage() }}</p>
+    <p>{{ message() }}</p>
+  </article>
+
+  <article class="panel">
+    @if (cache().alerts.length) {
+      <div class="alert-list">
+        @for (alert of cache().alerts; track alert.id) {
+          <article class="alert-card">
+            <div class="alert-card__top">
+              <div>
+                <strong>{{ alert.stationName }}</strong>
+                <p>{{ alert.elementName }} · {{ alert.observedAt | date: 'medium' }}</p>
+              </div>
+              <span class="severity" [class.severity--high]="alert.severity === 'high' || alert.severity === 'critical'">
+                {{ alert.severity }}
+              </span>
+            </div>
+
+            <div class="decision-row">
+              <span>{{ alert.decision }}</span>
+              @if (alert.value !== undefined) {
+                <strong>{{ alert.value }} {{ alert.unit }}</strong>
+              }
+            </div>
+
+            <div class="meta-grid">
+              <span>Review: {{ alert.reviewStatus }}</span>
+              <span>{{ sourceLabel(alert.source) }}</span>
+              @if (alert.confidence !== undefined) {
+                <span>Confidence {{ alert.confidence | percent: '1.0-0' }}</span>
+              }
+            </div>
+
+            <p class="explanation">{{ alert.explanation }}</p>
+            <p class="action"><strong>Recommended action:</strong> {{ alert.recommendedAction }}</p>
+            <small>{{ alert.modelName }}</small>
+
+            <div class="alert-actions">
+              <button type="button" class="secondary-button" (click)="setReviewStatus(alert.id, 'reviewed')">
+                Reviewed
+              </button>
+              <button type="button" class="secondary-button" (click)="setReviewStatus(alert.id, 'approved')">
+                Approve
+              </button>
+              <button type="button" class="secondary-button danger" (click)="setReviewStatus(alert.id, 'rejected')">
+                Reject
+              </button>
+              <button type="button" class="secondary-button warning" (click)="setReviewStatus(alert.id, 'escalated')">
+                Escalate
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>No active AI/QC alerts</strong>
+        <p>Cached alerts from the LMS AI/QC review workflow will appear here when available.</p>
+      </div>
+    }
+  </article>
+</section>

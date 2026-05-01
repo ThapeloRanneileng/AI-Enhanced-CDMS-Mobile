@@ -1,0 +1,193 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.shell {
+  min-height: 100vh;
+  padding: max(0.8rem, env(safe-area-inset-top)) 0.85rem calc(8.75rem + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 18rem),
+    radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.58), transparent 13rem);
+}
+
+.shell__header,
+.shell__content,
+.shell__nav {
+  width: min(100%, 31rem);
+  margin: 0 auto;
+}
+
+.shell__header {
+  margin-bottom: 1rem;
+}
+
+.brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 1.65rem;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)),
+    linear-gradient(135deg, rgba(7, 66, 89, 0.95) 0%, rgba(13, 101, 115, 0.92) 55%, rgba(22, 79, 63, 0.96) 100%);
+  backdrop-filter: blur(16px);
+  color: #f7fbfb;
+  box-shadow: var(--cdms-shadow);
+}
+
+.brand::after {
+  position: absolute;
+  right: -2.4rem;
+  bottom: -3.2rem;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 50%;
+  background: rgba(231, 189, 82, 0.22);
+  content: '';
+}
+
+.brand__eyebrow,
+.brand__subtitle {
+  margin: 0;
+}
+
+.brand__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 0.68rem;
+  color: #f2cf6b;
+}
+
+.brand__title {
+  margin: 0.35rem 0;
+  max-width: 16rem;
+  font-size: clamp(1.55rem, 7vw, 2.15rem);
+  line-height: 1.02;
+}
+
+.brand__subtitle {
+  max-width: 32rem;
+  color: rgba(247, 251, 251, 0.86);
+  font-size: 0.9rem;
+}
+
+.brand__orb {
+  z-index: 1;
+  display: block;
+  flex: 0 0 auto;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, #fff4b8 0 18%, rgba(255, 244, 184, 0.45) 19% 34%, transparent 35%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 0 26px rgba(255, 255, 255, 0.2);
+}
+
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #113747;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(12, 54, 72, 0.08);
+}
+
+.status-pill--online {
+  background: #dff5e8;
+  color: #14553f;
+}
+
+.status-pill--offline {
+  background: #ffe4da;
+  color: #934027;
+}
+
+.shell__content {
+  padding-bottom: 1rem;
+}
+
+.shell__nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.7rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.22rem;
+  padding: 0.42rem;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 44px rgba(12, 54, 72, 0.22);
+}
+
+.shell__nav-link {
+  display: grid;
+  place-items: center;
+  min-height: 2.65rem;
+  padding: 0.64rem 0.3rem;
+  border-radius: 1rem;
+  text-align: center;
+  color: #305565;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+
+.shell__nav-link--active {
+  background: #0f3b4a;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 59, 74, 0.24);
+}
+
+@media (min-width: 768px) {
+  .shell {
+    padding-top: 1.4rem;
+  }
+
+  .shell__nav {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .shell__header,
+  .shell__content,
+  .shell__nav {
+    width: min(100%, 44rem);
+  }
+}
+
+@media (max-width: 390px) {
+  .shell {
+    padding-inline: 0.75rem;
+  }
+
+  .brand {
+    padding: 1rem;
+  }
+
+  .shell__nav-link {
+    padding: 0.62rem 0.22rem;
+    font-size: 0.68rem;
+  }
+}

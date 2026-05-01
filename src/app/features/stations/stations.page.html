@@ -1,0 +1,88 @@
+<section class="page">
+  <article class="panel hero">
+    <p class="section-label">Metadata Sync</p>
+    <h2>Backend metadata for offline observation entry</h2>
+    <div class="hero-metrics">
+      <span>{{ metadata().stations.length }} stations</span>
+      <span>{{ metadata().elements.length }} elements</span>
+      <span>{{ metadata().sources.length }} sources</span>
+      <span>{{ metadataSourceLabel() }}</span>
+      <span>{{ isOnline() ? 'Online' : 'Offline' }}</span>
+      <span>{{ session().isAuthenticated ? 'Authenticated' : 'Backend session pending' }}</span>
+    </div>
+    <p>
+      Last refresh {{ metadata().downloadedAt | date: 'medium' }}
+      @if (metadata().lastSuccessfulSyncAt) {
+        <span> · successful sync {{ metadata().lastSuccessfulSyncAt | date: 'medium' }}</span>
+      }
+    </p>
+  </article>
+
+  <article class="panel">
+    <div class="toolbar">
+      <label class="search">
+        <span>Search stations</span>
+        <input
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="updateSearchTerm($event)"
+          placeholder="Code, name, district, status"
+        />
+      </label>
+      <button type="button" (click)="refreshMetadata()" [disabled]="refreshing() || !isOnline()">
+        {{ refreshing() ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+    <p class="note">{{ connectionMessage() }}</p>
+    <p class="note">{{ refreshMessage() }}</p>
+    <p class="note">Latest error: {{ metadataError() }}</p>
+    @if (isOfflineDemoMetadataActive()) {
+      <p class="warning">No backend metadata has been synced yet. Sign in and refresh metadata to load real station, element, and source lists.</p>
+    }
+  </article>
+
+  <div class="content-grid">
+    <article class="panel">
+      <p class="section-label">Cached Stations</p>
+      @if (filteredStations().length) {
+        <div class="station-list">
+          @for (station of filteredStations(); track station.id) {
+            <button
+              type="button"
+              class="station-row"
+              [class.station-row--active]="selectedStation()?.id === station.id"
+              (click)="selectStation(station.id)"
+            >
+              <span>
+                <strong>{{ station.code }}</strong>
+                <small>{{ station.name }}</small>
+                <small>{{ station.status || 'Operational metadata cached' }}</small>
+              </span>
+              <span class="chip">{{ station.region }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="empty">No cached stations match this search.</p>
+      }
+    </article>
+
+    <article class="panel detail">
+      <p class="section-label">Station Detail</p>
+      @if (selectedStation(); as station) {
+        <h3>{{ station.name }}</h3>
+        <dl>
+          <div><dt>Station code</dt><dd>{{ station.code }}</dd></div>
+          <div><dt>District / region</dt><dd>{{ station.region }}</dd></div>
+          <div><dt>Status</dt><dd>{{ station.status || 'Not supplied' }}</dd></div>
+          <div><dt>Processing method</dt><dd>{{ station.stationObsProcessingMethod || 'Not supplied' }}</dd></div>
+          <div><dt>Description</dt><dd>{{ station.description || 'Not supplied' }}</dd></div>
+          <div><dt>Comment</dt><dd>{{ station.comment || 'Not supplied' }}</dd></div>
+          <div><dt>Elevation</dt><dd>{{ station.elevation ?? 'Not supplied' }}</dd></div>
+        </dl>
+      } @else {
+        <p class="empty">Select a station to inspect cached metadata.</p>
+      }
+    </article>
+  </div>
+</section>

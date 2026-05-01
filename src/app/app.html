@@ -1,0 +1,49 @@
+<main class="shell">
+  <header class="shell__header">
+    <div class="brand">
+      <div>
+        <p class="brand__eyebrow">Lesotho Meteorological Services</p>
+        <h1 class="brand__title">AI-Enhanced CDMS Mobile</h1>
+        <p class="brand__subtitle">Offline-first field observations, metadata cache, sync, and LMS AI/QC review.</p>
+      </div>
+      <span class="brand__orb" aria-hidden="true"></span>
+    </div>
+
+    <div class="status-strip">
+      <span class="status-pill" [class.status-pill--online]="isOnline()" [class.status-pill--offline]="!isOnline()">
+        {{ isOnline() ? 'Online' : 'Offline' }}
+      </span>
+      <span class="status-pill">Pending sync {{ pendingSyncCount() }}</span>
+      <span class="status-pill">QC alerts {{ qcAlertCount() }}</span>
+      <span class="status-pill">User {{ session().userName }}</span>
+    </div>
+  </header>
+
+  <section class="shell__content">
+    <router-outlet />
+  </section>
+
+  <nav class="shell__nav">
+    <a routerLink="/dashboard" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Home</span>
+    </a>
+    <a routerLink="/metadata" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Metadata</span>
+    </a>
+    <a routerLink="/entry" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Capture</span>
+    </a>
+    <a routerLink="/sync" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Sync</span>
+    </a>
+    <a routerLink="/history" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>History</span>
+    </a>
+    <a routerLink="/login" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Login</span>
+    </a>
+    <a routerLink="/settings" routerLinkActive="shell__nav-link--active" class="shell__nav-link">
+      <span>Settings</span>
+    </a>
+  </nav>
+</main>

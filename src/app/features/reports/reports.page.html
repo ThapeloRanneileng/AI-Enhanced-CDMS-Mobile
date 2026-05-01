@@ -1,0 +1,60 @@
+<section class="page">
+  <article class="panel hero">
+    <p class="section-label">Supervisor Reports</p>
+    <h2>Supervisor snapshot for mobile field collection</h2>
+    <div class="metric-grid">
+      <div><strong>{{ todaysObservations().length }}</strong><span>Today's observations</span></div>
+      <div><strong>{{ pendingCount() }}</strong><span>Pending sync</span></div>
+      <div><strong>{{ failedCount() }}</strong><span>Failed sync</span></div>
+      <div><strong>{{ syncedTodayCount() }}</strong><span>Synced today</span></div>
+      <div><strong>{{ alertCache().alerts.length }}</strong><span>QC alerts</span></div>
+      <div><strong>{{ settings().lastSyncAt ? (settings().lastSyncAt | date: 'shortTime') : 'None' }}</strong><span>Last sync</span></div>
+    </div>
+  </article>
+
+  <article class="panel severity-panel">
+    <p class="section-label">AI/QC Severity</p>
+    <div class="severity-grid">
+      <span>Critical {{ alertsBySeverity().critical }}</span>
+      <span>High {{ alertsBySeverity().high }}</span>
+      <span>Medium {{ alertsBySeverity().medium }}</span>
+      <span>Low {{ alertsBySeverity().low }}</span>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="actions">
+      <a routerLink="/entry">New Observation</a>
+      <a routerLink="/sync">Sync Queue</a>
+      <a routerLink="/qc-alerts">AI/QC Alerts</a>
+    </div>
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Backend Status</p>
+    <button type="button" (click)="refreshBackendStatus()" [disabled]="refreshing()">
+      {{ refreshing() ? 'Checking...' : 'Refresh reports/status' }}
+    </button>
+    <p>{{ backendMessage() }}</p>
+  </article>
+
+  <article class="panel">
+    <p class="section-label">Recent Local Observations</p>
+    @if (observations().length) {
+      <div class="list">
+        @for (observation of observations().slice(0, 8); track observation.id) {
+          <article>
+            <strong>{{ observation.stationName }}</strong>
+            <p>{{ observation.elementCode }} {{ observation.elementName }} · {{ observation.value }} {{ observation.unit }}</p>
+            <small>{{ observation.observedAt | date: 'medium' }} · {{ statusLabel(observation.syncState) }}</small>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>No local observations yet</strong>
+        <p>Field observations saved offline will appear here for supervisor review.</p>
+      </div>
+    }
+  </article>
+</section>

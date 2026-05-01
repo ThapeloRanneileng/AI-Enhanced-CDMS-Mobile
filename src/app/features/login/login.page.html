@@ -1,0 +1,46 @@
+<section class="page">
+  <article class="panel hero">
+    <p class="section-label">Backend Login</p>
+    <h2>Connect mobile capture to the live Climsoft session</h2>
+    <p>
+      API {{ settings().apiBaseUrl }} · metadata {{ metadata().stations.length }} stations,
+      {{ metadata().elements.length }} elements, {{ metadata().sources.length }} sources
+    </p>
+  </article>
+
+  <article class="panel">
+    <label class="field">
+      <span>Email</span>
+      <input
+        type="email"
+        [ngModel]="credentials().email"
+        (ngModelChange)="updateCredential('email', $event)"
+        placeholder="admin@climsoft.org"
+      />
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input
+        type="password"
+        [ngModel]="credentials().password"
+        (ngModelChange)="updateCredential('password', $event)"
+        placeholder="Password"
+      />
+    </label>
+    @if (!session().isAuthenticated) {
+      <button type="button" (click)="login()" [disabled]="signingIn()">
+        {{ signingIn() ? 'Signing in...' : 'Sign in to Climsoft backend' }}
+      </button>
+    } @else {
+      <div class="session-card">
+        <strong>{{ session().userName }}</strong>
+        <p>{{ session().email || session().username }}</p>
+        <p>{{ session().role }}</p>
+        <small>Last login {{ session().lastLoginAt | date: 'medium' }}</small>
+      </div>
+      <button type="button" class="secondary" (click)="logout()">Log out</button>
+    }
+    <p>{{ message() }}</p>
+    <a routerLink="/settings" class="link">Advanced connection settings</a>
+  </article>
+</section>

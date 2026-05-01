@@ -1,0 +1,181 @@
+<section class="page">
+  <article class="card card--hero">
+    <p class="section-label">Lesotho Meteorological Services</p>
+    <h2>AI-Enhanced CDMS Mobile</h2>
+    <p>
+      Offline-first climate data collection with metadata cache, sync monitoring, and LMS AI/QC review.
+    </p>
+
+    <div class="hero-grid">
+      <div>
+        <span class="metric">{{ isOnline() ? 'Online' : 'Offline' }}</span>
+        <p>{{ backendConnectionLabel() }}</p>
+      </div>
+      <div>
+        <span class="metric">{{ queuedObservationCount() }}</span>
+        <p>Pending sync</p>
+      </div>
+      <div>
+        <span class="metric">{{ todaysObservationCount() }}</span>
+        <p>Today</p>
+      </div>
+      <div>
+        <span class="metric">{{ alertCache().alerts.length }}</span>
+        <p>AI/QC alerts</p>
+      </div>
+    </div>
+    <p class="last-sync">Last sync {{ settings().lastSyncAt ? (settings().lastSyncAt | date: 'medium') : 'not yet recorded' }}</p>
+  </article>
+
+  <article class="card quick-actions">
+    <a routerLink="/entry">New Observation</a>
+    <a routerLink="/sync">Sync Queue</a>
+    <a routerLink="/metadata">Metadata</a>
+    <a routerLink="/history">History</a>
+    <a routerLink="/qc-alerts">AI/QC Alerts</a>
+    <a routerLink="/login">Backend Login</a>
+  </article>
+
+  <article class="card">
+    <div class="card__header">
+      <div>
+        <p class="section-label">Session</p>
+        <h3>{{ session().isAuthenticated ? 'Authenticated backend session' : 'Backend session pending' }}</h3>
+      </div>
+    </div>
+
+    <p class="muted">
+      Base URL: <strong>{{ settings().apiBaseUrl }}</strong>
+    </p>
+
+    @if (!session().isAuthenticated) {
+      <div class="auth-grid">
+        <label class="field">
+          <span>Email</span>
+          <input
+            type="email"
+            [ngModel]="credentials().email"
+            (ngModelChange)="updateCredential('email', $event)"
+            name="email"
+          />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input
+            type="password"
+            [ngModel]="credentials().password"
+            (ngModelChange)="updateCredential('password', $event)"
+            name="password"
+          />
+        </label>
+      </div>
+
+      <button type="button" class="primary-button" (click)="login()">Sign in</button>
+    } @else {
+      <p class="muted">
+        Connected as <strong>{{ session().userName }}</strong>
+        <span> · {{ session().role }}</span>
+        @if (session().email) {
+          <span>({{ session().email }})</span>
+        }
+      </p>
+      <button type="button" class="secondary-button" (click)="logout()">Log out</button>
+    }
+
+    <p class="muted">{{ authMessage() }}</p>
+  </article>
+
+  <article class="card">
+    <div class="card__header">
+      <div>
+        <p class="section-label">Operations</p>
+        <h3>Backend readiness</h3>
+      </div>
+      <a routerLink="/settings" class="action-link">Settings</a>
+    </div>
+
+    <div class="list">
+      <article class="list-item">
+        <div>
+          <strong>Backend connection</strong>
+          <p>{{ backendConnectionLabel() }}</p>
+        </div>
+      </article>
+      <article class="list-item">
+        <div>
+          <strong>Metadata status</strong>
+          <p>{{ metadataStatusLabel() }}</p>
+        </div>
+      </article>
+      <article class="list-item">
+        <div>
+          <strong>AI/CDMS integration</strong>
+          <p>{{ aiStatusLabel() }}</p>
+        </div>
+      </article>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card__header">
+      <div>
+        <p class="section-label">Metadata Cache</p>
+        <h3>Stations and elements available for offline capture</h3>
+      </div>
+      <a routerLink="/entry" class="action-link">Add observation</a>
+    </div>
+
+    <p class="muted">
+      Last metadata refresh:
+      <strong>{{ metadata().downloadedAt | date: 'medium' }}</strong>
+      from <strong>{{ metadataSourceLabel() }}</strong>
+    </p>
+    @if (isOfflineDemoMetadataActive()) {
+      <p class="warning">No backend metadata has been synced yet. Sign in and refresh metadata to use live station and element lists.</p>
+    }
+
+    <div class="pill-grid">
+      @for (station of metadata().stations.slice(0, 12); track station.id) {
+        <span class="data-pill">{{ station.code }} · {{ station.name }}</span>
+      }
+    </div>
+  </article>
+
+  <article class="card">
+      <div class="card__header">
+        <div>
+          <p class="section-label">Recent Observations</p>
+          <h3>Latest field records on this device</h3>
+        </div>
+      <a routerLink="/sync" class="action-link">View sync status</a>
+    </div>
+
+    @if (observations().length) {
+      <div class="list">
+        @for (observation of observations().slice(0, 5); track observation.id) {
+          <article class="list-item">
+            <div>
+              <strong>{{ observation.stationName }}</strong>
+              <p>{{ observation.elementName }} · {{ observation.value }} {{ observation.unit }}</p>
+            </div>
+            <div class="list-item__meta">
+              <span
+                class="queue-badge"
+                [class.queue-badge--synced]="observation.syncState === 'synced'"
+                [class.queue-badge--failed]="observation.syncState === 'sync_failed'"
+              >
+                {{ observation.syncState }}
+              </span>
+              <small>{{ observation.observedAt | date: 'medium' }}</small>
+            </div>
+            @if (observation.syncError) {
+              <p class="list-item__error">{{ observation.syncError }}</p>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-state">No observations have been captured yet.</p>
+    }
+  </article>
+</section>

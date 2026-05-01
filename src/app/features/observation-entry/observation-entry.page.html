@@ -1,0 +1,194 @@
+<section class="page">
+  <article class="card">
+    <p class="section-label">Observation Entry</p>
+    <h2>Capture field observation</h2>
+    <p class="helper">Saved observations persist in IndexedDB and sync to Climsoft when the backend session is available.</p>
+    <p class="helper">
+      {{ metadataSourceLabel() }} · last refresh {{ metadata().downloadedAt | date: 'medium' }}
+    </p>
+    <p class="helper">
+      {{ isOnline() ? 'Online' : 'Offline' }} ·
+      {{ session().isAuthenticated ? (session().userName + ' · ' + (session().email || session().role)) : 'Backend session pending' }}
+    </p>
+    @if (isOfflineDemoMetadataActive()) {
+      <p class="warning">No backend metadata has been synced yet. Sign in and refresh metadata before capturing live observations.</p>
+    }
+  </article>
+
+  <article class="card">
+    <div class="location-panel">
+      <div>
+        <strong>Metadata and connectivity</strong>
+        <p>{{ refreshMessage() }}</p>
+        <small>{{ metadata().stations.length }} stations · {{ metadata().elements.length }} elements · {{ metadata().sources.length }} sources</small>
+      </div>
+      <button type="button" class="secondary-button" (click)="refreshMetadata()" [disabled]="refreshingMetadata() || !isOnline()">
+        {{ refreshingMetadata() ? 'Refreshing...' : 'Refresh metadata' }}
+      </button>
+    </div>
+  </article>
+
+  <article class="card">
+    <label class="field">
+      <span>Station</span>
+      <select
+        [ngModel]="formValue().stationId"
+        (ngModelChange)="updateField('stationId', $event)"
+        name="stationId"
+      >
+        <option value="">Select station</option>
+        @for (station of metadata().stations; track station.id) {
+          <option [value]="station.id">{{ station.id }} · {{ station.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Element</span>
+      <select
+        [ngModel]="formValue().elementId"
+        (ngModelChange)="updateField('elementId', $event)"
+        name="elementId"
+      >
+        @if (elementOptions().length) {
+          <option value="">Select element</option>
+          @for (element of elementOptions(); track element.id) {
+            <option [ngValue]="element.id">{{ element.name }} ({{ element.unit }})</option>
+          }
+        } @else {
+          <option [ngValue]="null" disabled>No elements available for selected source</option>
+        }
+      </select>
+    </label>
+    @if (sourceCompatibilityWarning()) {
+      <p class="field-warning">{{ sourceCompatibilityWarning() }}</p>
+      <button type="button" class="secondary-button" (click)="refreshMetadata()" [disabled]="refreshingMetadata() || !isOnline()">
+        Refresh metadata
+      </button>
+    }
+
+    <label class="field">
+      <span>Source / type</span>
+      <select
+        [ngModel]="formValue().sourceId"
+        (ngModelChange)="updateSource($event)"
+        name="sourceId"
+      >
+        @for (source of sourceOptions(); track source.id) {
+          <option [ngValue]="source.id">{{ sourceLabel(source) }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Level</span>
+        <input
+          type="number"
+          step="1"
+          [ngModel]="formValue().level"
+          (ngModelChange)="updateField('level', +$event)"
+          name="level"
+        />
+      </label>
+
+      <label class="field">
+        <span>Interval</span>
+        <input
+          type="number"
+          step="1"
+          min="1"
+          [ngModel]="formValue().interval"
+          (ngModelChange)="updateField('interval', $event === '' ? null : +$event)"
+          name="interval"
+        />
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Observed at</span>
+        <input
+          type="datetime-local"
+          [ngModel]="formValue().observedAt"
+          (ngModelChange)="updateField('observedAt', $event)"
+          name="observedAt"
+        />
+        <small>Daily observations are submitted using the allowed Climsoft source time slot.</small>
+      </label>
+
+      <label class="field">
+        <span>Value @if (selectedUnit()) { <small>({{ selectedUnit() }})</small> }</span>
+        <input
+          type="number"
+          step="0.1"
+          [ngModel]="formValue().value"
+          (ngModelChange)="updateField('value', $event === '' ? null : +$event)"
+          name="value"
+        />
+      </label>
+    </div>
+
+    @if (selectedUnit()) {
+      <p class="unit-strip">Unit: {{ selectedUnit() }}</p>
+    }
+
+    @if (visibleValidationMessages().length) {
+      <div class="validation-panel">
+        <strong>Validation</strong>
+        @for (message of visibleValidationMessages(); track message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    }
+    @if (visibleWarningMessages().length) {
+      <div class="validation-panel validation-panel--warning">
+        <strong>Warning</strong>
+        @for (message of visibleWarningMessages(); track message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    }
+
+    <label class="field">
+      <span>Optional comment</span>
+      <textarea
+        rows="4"
+        [ngModel]="formValue().notes"
+        (ngModelChange)="updateField('notes', $event)"
+        name="notes"
+        placeholder="Optional observation notes"
+      ></textarea>
+    </label>
+
+    <div class="location-panel">
+      <div>
+        <strong>Field location</strong>
+        <p>{{ locationMessage() }}</p>
+        @if (formValue().latitude !== undefined && formValue().longitude !== undefined) {
+          <small>
+            {{ formValue().latitude | number: '1.4-4' }},
+            {{ formValue().longitude | number: '1.4-4' }}
+            @if (formValue().locationAccuracy !== undefined) {
+              <span>· accuracy {{ formValue().locationAccuracy | number: '1.0-0' }} m</span>
+            }
+          </small>
+        }
+      </div>
+      <button type="button" class="secondary-button" (click)="captureLocation()" [disabled]="locating()">
+        {{ locating() ? 'Locating...' : 'Use GPS' }}
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="saveObservation()"
+      [disabled]="!canSaveObservation()"
+    >
+      {{ submitLabel() }}
+    </button>
+
+    <p class="message">{{ saveMessage() }}</p>
+  </article>
+</section>

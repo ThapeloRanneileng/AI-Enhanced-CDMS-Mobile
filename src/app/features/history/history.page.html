@@ -1,0 +1,55 @@
+<section class="page">
+  <article class="card hero">
+    <p class="section-label">Observation History</p>
+    <h2>Local capture record and sync outcomes</h2>
+    <p>{{ observations().length }} observations stored on this device</p>
+  </article>
+
+  <article class="card">
+    <label class="field">
+      <span>Filter</span>
+      <select [ngModel]="filter()" (ngModelChange)="updateFilter($event)">
+        <option value="all">All</option>
+        <option value="synced">Synced</option>
+        <option value="pending_sync">Pending</option>
+        <option value="sync_failed">Failed</option>
+      </select>
+    </label>
+  </article>
+
+  <article class="card">
+    @if (filteredObservations().length) {
+      <div class="list">
+        @for (observation of filteredObservations(); track observation.id) {
+          <article class="list-item">
+            <div class="list-item__meta">
+              <div>
+                <strong>{{ observation.stationName }} · {{ observation.elementName }}</strong>
+                <p>{{ observation.value }} {{ observation.unit }} · {{ observation.sourceName }}</p>
+              </div>
+              <span
+                class="queue-badge"
+                [class.queue-badge--synced]="observation.syncState === 'synced'"
+                [class.queue-badge--failed]="observation.syncState === 'sync_failed'"
+              >
+                {{ observation.syncState }}
+              </span>
+            </div>
+            <p>{{ observation.observedAt | date: 'medium' }} · interval {{ observation.interval }} min · level {{ observation.level }}</p>
+            @if (observation.notes) {
+              <p>Comment: {{ observation.notes }}</p>
+            }
+            @if (observation.validationWarnings?.length) {
+              <p>Warnings: {{ observation.validationWarnings?.join(' | ') }}</p>
+            }
+            @if (observation.syncError) {
+              <p class="error">{{ observation.syncError }}</p>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty">No observations match this filter yet.</p>
+    }
+  </article>
+</section>
